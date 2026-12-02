@@ -4,13 +4,13 @@
 **Asignatura:** Inteligencia de Negocios  
 **Grupo:** 3  
 **Periodo académico:** 2026-II  
-**Estado:** Momento 3 — Implementación, validación local y despliegue web en AWS
+**Estado:** Momento 3 — Implementado, desplegado en AWS y entregado en EXIA
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue)
 ![Dash](https://img.shields.io/badge/Dash-4.5.2-purple)
 ![Ollama](https://img.shields.io/badge/Ollama-Qwen_2.5_3B-black)
-![Pytest](https://img.shields.io/badge/Pruebas-62%2F62-green)
+![Pytest](https://img.shields.io/badge/Pruebas-78%2F78-green)
 ![Estado](https://img.shields.io/badge/Entorno-AWS-green)
 
 **Acceso web:** [MetroBahía](https://3.81.174.244/) — credenciales autorizadas por canal privado.
@@ -52,9 +52,8 @@ Los siguientes roles corresponden a la distribución prevista del trabajo. Las c
 | 1       | Análisis del cliente, indicadores, modelo de datos y boceto       | Documentado                        |
 | 2       | Base de datos, ETL, validaciones, consultas y pruebas             | Implementado y validado localmente |
 | 3       | Tablero, filtros, semáforos, seguridad, IA y compatibilidad móvil | Implementado y validado en AWS |
-| 4       | Pruebas finales y publicación web                                 | Publicación realizada; cierre académico pendiente                          |
 
-La aplicación fue desplegada en AWS el 2 de diciembre de 2026. Se verificaron el acceso HTTPS, los indicadores, los perfiles, el informe PDF y el acceso móvil LTE. El cierre documental y las comprobaciones adicionales de seguridad permanecen pendientes.
+La aplicación fue desplegada en AWS el 2 de diciembre de 2026. Se verificaron el acceso HTTPS, los indicadores, los perfiles, el informe PDF y el acceso móvil LTE. El cierre documental del Momento 3 y las comprobaciones adicionales de seguridad se realizaron el 2 de diciembre de 2026. El documento acumulativo fue entregado en EXIA a las 16:52 (hora colombiana). Posteriormente se publicó una mejora de rendimiento y concurrencia de MetroBahía AI, validada con 78 pruebas automatizadas en AWS. Los requerimientos académicos adicionales se mantienen sujetos a las indicaciones del docente.
 
 ## 5. Funcionalidades
 
@@ -116,8 +115,11 @@ flowchart TD
     G --> K[Analisis con IA]
     H --> J
     H --> K
-    J --> L[Ollama - Qwen 2.5]
-    K --> L
+    J --> N{Tipo de consulta}
+    N -->|Numerica| O[Respuesta directa SQL y Python]
+    N -->|Abierta| P[Control compartido del modelo]
+    K --> P
+    P --> L[Ollama - Qwen 2.5]
     K --> M[Informe PDF]
 ```
 
@@ -177,6 +179,7 @@ MetroBahia/
 ├── requirements.txt
 ├── resultado_prevalidacion.json
 ├── semaforos.py
+├── test_ia_concurrencia.py
 └── usuarios.py
 ```
 
@@ -198,8 +201,8 @@ Los archivos `.env`, los entornos virtuales y los respaldos privados se mantiene
 | semaforos.py                         | Clasificación de indicadores                      |
 | usuarios.py                          | Administración de usuarios                        |
 | alcance_ia.py                        | Identificación del periodo y ruta de una consulta |
-| contexto_ia.py                       | Contextualización y respuestas basadas en datos   |
-| ollama_cliente.py                    | Comunicación con Ollama                           |
+| contexto_ia.py                       | Clasificación de consultas, respuestas directas y contexto compacto |
+| ollama_cliente.py                    | Comunicación con Ollama y control compartido de concurrencia |
 | pantalla_ia.py                       | Interfaz del asistente conversacional             |
 | analisis_ia.py                       | Análisis, recomendaciones e informes PDF          |
 | acerca_de.py                         | Información del proyecto                          |
@@ -397,6 +400,26 @@ Utiliza Ollama y el modelo Qwen 2.5 3B para complementar las consultas de negoci
 
 Cuando no se especifica un periodo, el sistema utiliza el último mes disponible. Si no se indica una ruta, consulta todas las rutas.
 
+### Optimización y concurrencia (2 de diciembre de 2026)
+
+- Las consultas numéricas reconocidas se resuelven directamente con PostgreSQL y Python, sin esperar a Ollama.
+- El chat y el generador de informes comparten el control de acceso al modelo dentro del proceso de aplicación; la generación se limita a una solicitud a la vez por proceso.
+- Se reduce el contexto enviado al modelo y se unifican las opciones de generación.
+- Se contemplan respuestas de respaldo cuando el modelo está ocupado o supera el tiempo de espera.
+- Se comprobó con usuarios simultáneos que una consulta numérica puede responder mientras otro usuario genera un análisis.
+- Las preguntas abiertas siguen utilizando el modelo cuando corresponde. Se observó una respuesta en aproximadamente 30 segundos en AWS; este tiempo no es una garantía de latencia.
+
+| Consulta comprobada | Resultado |
+| --- | ---: |
+| Cumplimiento de octubre, todas las rutas | 95,56 % |
+| Ingresos de octubre | $15.404.700 COP |
+| Despachos programados | 3.488 |
+| Despachos realizados | 3.333 |
+| Presión máxima | 2,65 |
+| Cumplimiento de octubre, R1 | 97,04 % |
+
+La prueba de concurrencia corresponde al escenario descrito, no a una prueba de carga masiva. Las recomendaciones generadas deben contrastarse con los indicadores y metas vigentes; por ejemplo, las validaciones diarias de octubre ya superan la meta de 200.
+
 ### Ejemplos de consultas
 
 - ¿Cuánto ingresó MetroBahía en octubre de 2026?
@@ -434,7 +457,7 @@ La aplicación utiliza ReportLab para generar informes PDF.
 - [Informe de inteligencia artificial](docs/03_Inteligencia_artificial/Informe_IA_MetroBahia_Evidencia_Final.pdf)
 - [Informe generado desde el simulador móvil](docs/05_Compatibilidad_movil/MetroBahia_Informe_2026-09_R1-Iphone.pdf)
 
-La inteligencia artificial funciona localmente. Su tiempo de respuesta depende del equipo, la disponibilidad del modelo en memoria y la complejidad de la consulta.
+La inteligencia artificial se ejecuta mediante Ollama en el mismo servidor AWS en producción y en el equipo del usuario en el entorno de desarrollo local. Su tiempo de respuesta depende del equipo, la disponibilidad del modelo en memoria y la complejidad de la consulta.
 
 Las recomendaciones constituyen apoyo a la decisión y deben ser revisadas por el responsable de operaciones.
 
@@ -483,7 +506,7 @@ La autenticación se implementa mediante Flask-Login y bcrypt.
 - [Registro de expiración automática](docs/04_Seguridad/prueba_expiracion_automatica_sesion.txt)
 - [Rechazo de usuario inactivo](docs/04_Seguridad/captura_acceso_usuario_inactivo.png)
 
-Los controles automatizados también fueron comprobados en AWS. Se configuraron HTTPS y cookies seguras; resta comprobar los atributos efectivos de las cookies y la limitación de intentos de acceso.
+Los controles automatizados también fueron comprobados en AWS. Se verificaron los atributos Secure, HttpOnly y SameSite=Lax de las cookies de sesión, la redirección HTTP a HTTPS y el cierre de sesión con recarga posterior. Nginx limita las solicitudes POST a `/login` a una tasa de cinco por minuto por IP, con una ráfaga de cinco solicitudes adicionales; la prueba observó HTTP 429 en las solicitudes séptima y octava. Este control complementa la autenticación y no constituye una auditoría integral de seguridad.
 
 ## 19. Compatibilidad móvil
 
@@ -508,7 +531,7 @@ Se verificaron diez aspectos funcionales y visuales:
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
 | ![Login](docs/05_Compatibilidad_movil/captura_movil_login_iphone16promax.png) | ![Tablero](docs/05_Compatibilidad_movil/captura_movil_tablero.png) | ![IA](docs/05_Compatibilidad_movil/captura_movil_ia_consulta.png) |
 
-Estas verificaciones corresponden a un navegador con emulación móvil y no sustituyen las pruebas en dispositivos físicos.
+Además de la emulación, el 2 de diciembre de 2026 se verificó el acceso desde un iPhone físico mediante LTE al servidor AWS, incluyendo el tablero. También se comprobó la generación del informe de análisis desde el iPhone. Las diez verificaciones enumeradas corresponden al alcance de la emulación; no se afirma que todas se repitieran en el dispositivo físico.
 
 [Evidencias de compatibilidad móvil](docs/05_Compatibilidad_movil/).
 
@@ -699,14 +722,15 @@ El servidor de desarrollo es exclusivo para las pruebas locales y no debe utiliz
 
 ## 21. Pruebas automatizadas
 
-El proyecto utiliza pytest para verificar los procesos de validación de datos, autorización, expiración de sesiones, semáforos e integración con PostgreSQL.
+El proyecto utiliza pytest para verificar los procesos de validación de datos, autorización, expiración de sesiones, semáforos, integración con PostgreSQL y concurrencia y respuestas del asistente de IA.
 
 | Archivo             | Pruebas aprobadas |
 | ------------------- | ----------------: |
 | test_carga.py       |                 4 |
 | test_seguridad.py   |                12 |
 | test_indicadores.py |                46 |
-| **Total**           |            **62** |
+| test_ia_concurrencia.py |             16 |
+| **Total**           |            **78** |
 
 ### Resultados detallados
 
@@ -720,13 +744,24 @@ El proyecto utiliza pytest para verificar los procesos de validación de datos, 
 | Indicador desconocido            |         1 |
 | Validación de periodos           |         3 |
 | Integración con PostgreSQL       |         7 |
-| **Total**                        |    **62** |
+| IA: consultas directas, concurrencia y respaldo | 16 |
+| **Total**                        |    **78** |
 
-Última ejecución registrada: 1 de diciembre de 2026.
+Ejecución local inicial (1 de diciembre de 2026):
 
 ```text
 62 passed in 9.26s
 ```
+
+Ejecución inicial en AWS (2 de diciembre de 2026): 62 pruebas en 5,56 segundos.
+
+Última ejecución en AWS tras la optimización (2 de diciembre de 2026):
+
+```text
+78 passed in 3.70s
+```
+
+Las 16 pruebas nuevas comprueban consultas directas con el modelo ocupado, manejo del bloqueo y del timeout, respuestas de respaldo, contexto compacto y presión sin datos. Incluyen simulaciones y se complementaron con comprobaciones funcionales desde la web.
 
 El 100 % de aprobación corresponde a las pruebas ejecutadas y no implica cobertura total del código.
 
@@ -746,9 +781,11 @@ Las pruebas de integración requieren PostgreSQL activo y los datos originales c
 
 ### Evidencias
 
-![62 pruebas aprobadas](docs/06_Pruebas_automatizadas/captura_pytest_62_pruebas.png)
+![62 pruebas originales aprobadas](docs/06_Pruebas_automatizadas/captura_pytest_62_pruebas.png)
 
-[Registro completo de pytest](docs/06_Pruebas_automatizadas/pruebas_automatizadas_momento3.txt).
+[Registro histórico de pytest: 62 pruebas](docs/06_Pruebas_automatizadas/pruebas_automatizadas_momento3.txt).
+
+La actualización de 78 pruebas corresponde al commit [fc71dfe](https://github.com/ValentinaCrespo2006/tablero-metrobahia/commit/fc71dfeae98baacd7f35d6ad770451f1228f7e24).
 
 ## 22. Hallazgos y decisiones de negocio
 
@@ -797,8 +834,7 @@ Las evidencias se encuentran organizadas por categorías en la carpeta `docs`.
 | [07_Modulos_administrativos](docs/07_Modulos_administrativos/)   | Carga y gestión de usuarios        |
 | [08_Informacion_del_proyecto](docs/08_Informacion_del_proyecto/) | Información del sistema            |
 | [09_Documentacion](docs/09_Documentacion/)                       | Organización y documentación       |
-
-| [10_Despliegue_AWS](docs/10_Despliegue_AWS/) | 41 capturas y un informe PDF de AWS |
+| [10_Despliegue_AWS](docs/10_Despliegue_AWS/) | Evidencias del despliegue, seguridad y funcionamiento en AWS |
 
 Se organizaron 56 archivos originales de evidencia y se verificó su integridad mediante SHA-256, sin encontrar diferencias respecto al respaldo previo a la reorganización.
 
@@ -825,7 +861,7 @@ El acceso al repositorio debe ajustarse a los requerimientos académicos y a la 
 - La presión de demanda no representa ocupación real de los vehículos.
 - La ruta R3 presenta limitaciones de información de demanda.
 - Se realizaron pruebas mediante emulación y acceso desde un iPhone físico con LTE.
-- La publicación HTTPS está operativa; queda pendiente el cierre documental y la comprobación adicional de seguridad. La IP pública puede cambiar al detener e iniciar la instancia.
+- La publicación HTTPS, el cierre documental del Momento 3 y las comprobaciones de seguridad descritas están realizados. La IP pública puede cambiar al detener e iniciar la instancia. Se requiere supervisar los créditos, la renovación del certificado y las actualizaciones de seguridad del sistema operativo.
 - La trazabilidad de las recargas accidentales requiere revisión del docente.
 
 ## 26. Entregables
@@ -855,7 +891,9 @@ El acceso al repositorio debe ajustarse a los requerimientos académicos y a la 
 - Inteligencia artificial local.
 - Informes PDF.
 - Diseño responsive.
-- 62 pruebas automatizadas aprobadas.
+- 78 pruebas automatizadas aprobadas en AWS (62 originales y 16 adicionales).
+- Despliegue web HTTPS y pruebas de concurrencia del asistente.
+- Documento acumulativo entregado en EXIA el 2 de diciembre de 2026; la optimización posterior se publicó en GitHub.
 - Evidencias organizadas.
 - Documentación acumulativa.
 
@@ -878,8 +916,12 @@ Barranquilla, Colombia — 2026.
 - Nginx recibe HTTPS en 443 y reenvía a Gunicorn en 127.0.0.1:8050. PostgreSQL y Ollama permanecen locales al servidor (5432 y 11434). SSH restringido a la IP autorizada.
 - Servicio `metrobahia.service` habilitado con systemd. Certificado Let's Encrypt para la IP pública; renovación programada y simulación exitosa.
 - Base restaurada: 3 rutas, 14 estaciones, 68.871 validaciones, 4.345 despachos, 4 cargas, 1.118 rechazos y 17 índices.
-- Pruebas AWS: 62 aprobadas en 5,56 segundos. Acceso de administrador y consulta, filtros, informe PDF, asistente y acceso móvil LTE comprobados. La visualización de módulos administrativos no equivale a probar nuevas cargas o cambios de usuarios.
+- Pruebas AWS: 62 aprobadas inicialmente en 5,56 segundos y 78 aprobadas tras la optimización en 3,70 segundos. Acceso de administrador y consulta, filtros, informe PDF, asistente y acceso móvil LTE comprobados. La visualización de módulos administrativos no equivale a probar nuevas cargas o cambios de usuarios.
 - Evidencias: [despliegue AWS](docs/10_Despliegue_AWS/).
 - Configuración reproducible: `produccion.py`, `requirements-produccion.txt` y `deploy/`. Ver `INSTRUCCIONES.txt`.
 - No publicar credenciales, certificados privados ni respaldos. Compartir con el docente una cuenta de consulta por canal privado. Mantener la instancia activa durante la evaluación y vigilar los créditos.
-- Pendientes: comprobar cookies efectivas, limitación de intentos, cierre documental y entrega académica.
+- Seguridad adicional verificada: atributos de cookies, limitación de solicitudes de autenticación con HTTP 429 y cierre de sesión.
+- Concurrencia verificada: consultas numéricas durante una generación de análisis, con control compartido de Ollama.
+- Entrega del Momento 3 en EXIA: 2 de diciembre de 2026, 16:52 (hora colombiana).
+- Commit técnico de la optimización posterior: [`fc71dfe`](https://github.com/ValentinaCrespo2006/tablero-metrobahia/commit/fc71dfeae98baacd7f35d6ad770451f1228f7e24), publicado el 2 de diciembre de 2026, aproximadamente a las 17:28 (hora colombiana), por DavidOspino2005.
+- Mantenimiento: supervisión de créditos, renovación de certificados, disponibilidad de la IP pública y actualizaciones de seguridad. No equivale a una actividad pendiente de la entrega del Momento 3.
