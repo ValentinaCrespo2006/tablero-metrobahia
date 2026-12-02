@@ -859,13 +859,6 @@ El acceso al repositorio debe ajustarse a los requerimientos académicos y a la 
 - Evidencias organizadas.
 - Documentación acumulativa.
 
-### Momento 4
-
-- Despliegue web.
-- Configuración de producción.
-- Pruebas finales.
-- Validación del sistema publicado.
-
 ## 27. Repositorio
 
 https://github.com/ValentinaCrespo2006/tablero-metrobahia
