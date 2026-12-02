@@ -1,7 +1,6 @@
 
 """Interfaz de MetroBahía AI."""
 
-from threading import Lock
 
 from dash import (
     html,
@@ -27,7 +26,6 @@ from contexto_ia import (
 from alcance_ia import resolver_alcance
 
 
-_turno = Lock()
 
 
 def mensaje_bienvenida():
@@ -449,21 +447,6 @@ def registrar_ia(app):
         if texto_respuesta is None:
 
 
-            if not _turno.acquire(blocking=False):
-
-                return (
-
-                    no_update,
-
-                    no_update,
-
-                    no_update,
-
-                    "El asistente está procesando otra "
-                    "consulta. Intenta nuevamente."
-
-                )
-
             try:
 
 
@@ -553,9 +536,6 @@ def registrar_ia(app):
 
                 )
 
-            finally:
-
-                _turno.release()
 
 
         anteriores = [

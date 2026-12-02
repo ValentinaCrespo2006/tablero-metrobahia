@@ -7,8 +7,7 @@ import re
 from io import BytesIO
 from html import escape
 from decimal import Decimal
-from threading import Lock
-from urllib.request import Request, urlopen
+from ollama_cliente import generar_ollama
 
 from dash import html, dcc, Input, Output, State, no_update
 from flask import abort, current_app
@@ -17,7 +16,6 @@ from itsdangerous import URLSafeTimedSerializer
 from semaforos import color_semaforo
 from contexto_ia import valor_texto
 
-_lock = Lock()
 MESES = ('enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre')
 
 
@@ -105,10 +103,6 @@ def generar_recomendaciones_ia(filas):
         print("[METROBAHÍA IA] No existen alertas.")
         return None
 
-    if not _lock.acquire(blocking=False):
-        print("[METROBAHÍA IA] Otra consulta está en proceso.")
-        return None
-
     inicio = time.perf_counter()
 
     try:
@@ -153,7 +147,8 @@ def generar_recomendaciones_ia(filas):
             "options": {
                 "temperature": 0.0,
                 "num_predict": 48,
-                "num_ctx": 4096
+                "num_ctx": 4096,
+                "num_thread": 2
             }
         }
 
@@ -166,20 +161,7 @@ def generar_recomendaciones_ia(filas):
         print("Acciones disponibles:", len(opciones))
         print("Consultando inteligencia artificial...")
 
-        req = Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json"
-            },
-            method="POST"
-        )
-
-        with urlopen(req, timeout=60) as resp:
-
-            resultado = json.loads(
-                resp.read().decode("utf-8")
-            )
+        resultado = generar_ollama(payload, timeout=90)
 
         print(
             "Tiempo de respuesta:",
@@ -249,8 +231,6 @@ def generar_recomendaciones_ia(filas):
         return None
 
     finally:
-
-        _lock.release()
 
         print("=" * 60)
 
