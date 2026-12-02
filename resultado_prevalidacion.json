@@ -1,0 +1,42 @@
+[
+  {
+    "archivo": "rutas.xlsx",
+    "leidas": 3,
+    "cargables": 3,
+    "rechazadas": 0,
+    "motivos": {}
+  },
+  {
+    "archivo": "estaciones.csv",
+    "leidas": 14,
+    "cargables": 14,
+    "rechazadas": 0,
+    "motivos": {}
+  },
+  {
+    "archivo": "validaciones.xlsx",
+    "leidas": 69930,
+    "cargables": 68871,
+    "rechazadas": 1059,
+    "motivos": {
+      "Fecha vacía": 176,
+      "Pasaje negativo": 174,
+      "Estación inexistente": 113,
+      "Pasaje no numérico": 253,
+      "Fila duplicada / llave repetida": 343
+    }
+  },
+  {
+    "archivo": "despachos.xlsx",
+    "leidas": 4404,
+    "cargables": 4345,
+    "rechazadas": 59,
+    "motivos": {
+      "Fecha vacía": 10,
+      "Realizados no numérico": 15,
+      "Fila SUBTOTAL": 3,
+      "Fila duplicada / llave repetida": 21,
+      "Realizados negativo": 10
+    }
+  }
+]
