@@ -922,6 +922,4 @@ Barranquilla, Colombia — 2026.
 - No publicar credenciales, certificados privados ni respaldos. Compartir con el docente una cuenta de consulta por canal privado. Mantener la instancia activa durante la evaluación y vigilar los créditos.
 - Seguridad adicional verificada: atributos de cookies, limitación de solicitudes de autenticación con HTTP 429 y cierre de sesión.
 - Concurrencia verificada: consultas numéricas durante una generación de análisis, con control compartido de Ollama.
-- Entrega del Momento 3 en EXIA: 2 de diciembre de 2026, 16:52 (hora colombiana).
-- Commit técnico de la optimización posterior: [`fc71dfe`](https://github.com/ValentinaCrespo2006/tablero-metrobahia/commit/fc71dfeae98baacd7f35d6ad770451f1228f7e24), publicado el 2 de diciembre de 2026, aproximadamente a las 17:28 (hora colombiana), por DavidOspino2005.
-- Mantenimiento: supervisión de créditos, renovación de certificados, disponibilidad de la IP pública y actualizaciones de seguridad. No equivale a una actividad pendiente de la entrega del Momento 3.
+
