@@ -17,7 +17,7 @@ def pantalla_acerca():
         ('Integración de datos','ETL de Excel y CSV con validación y trazabilidad'),
         ('Acceso','Flask-Login · bcrypt · perfiles de usuario'),
         ('Control de versiones','Git · GitHub'),
-        ('Infraestructura actual','Ejecución local'),
+        ('Infraestructura actual', 'AWS EC2 · Ubuntu 24.04 LTS · Nginx · Gunicorn · HTTPS'),
     ]
     def tarjeta(titulo, contenido):
         return html.Section([html.H2(titulo), *contenido],className='panel about-card')
