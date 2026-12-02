@@ -1,3 +1,4 @@
+
 # Credenciales y variables de entorno
 .env
 .env.*
@@ -6,19 +7,40 @@
 # Entornos virtuales
 .venv/
 venv/
+env/
 
 # Archivos temporales de Python
 __pycache__/
 *.pyc
 *.pyo
+*.pyd
 
-# Pruebas automáticas
+# Pruebas automaticas y cobertura
 .pytest_cache/
+.coverage
+htmlcov/
 
 # Archivos temporales del sistema
 .DS_Store
 Thumbs.db
-~$*.xlsx
+~$*
 
 # Registros temporales
 *.log
+
+# Respaldos locales
+*.backup
+*.dump
+*.bak
+Respaldo_*/
+MetroBahia_Respaldo_*/
+
+# Claves privadas
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Configuraciones locales del editor
+.vscode/
+.idea/

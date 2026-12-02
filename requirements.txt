@@ -3,3 +3,6 @@ psycopg2-binary
 python-dotenv
 dash
 pytest
+Flask-Login==0.6.3
+bcrypt==5.0.0
+reportlab
