@@ -1,221 +1,53 @@
+METROBAHIA — GRUPO 3 — 2026-II
+GUIA DE EJECUCION LOCAL Y AWS
 
-============================================================
-              METROBAHIA - BUSINESS INTELLIGENCE
-              GUIA RAPIDA DE INSTALACION Y EJECUCION
-============================================================
+1. ACCESO PUBLICO
+https://3.81.174.244/
+Usar credenciales autorizadas, no publicarlas.
 
-Universidad Autonoma del Caribe
-Asignatura: Inteligencia de Negocios
-Grupo: 3
-Periodo academico: 2026-II
-Version: Momento 3
-
-============================================================
-1. REQUISITOS
-============================================================
-
-- Python 3.13
-- PostgreSQL 18
-- pgAdmin 4
-- Visual Studio Code
-- Ollama
-- Modelo Qwen 2.5 3B
-
-============================================================
-2. PREPARAR EL ENTORNO DE PYTHON
-============================================================
-
-Abrir la carpeta del proyecto en Visual Studio Code.
-
-Ejecutar en PowerShell:
-
+2. WINDOWS (LOCAL)
+Abrir PowerShell en la raiz del proyecto. Requisitos: Python 3.13, PostgreSQL 18, pgAdmin, Ollama.
 python -m venv .venv
-
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-
-Verificar las dependencias:
-
 .\.venv\Scripts\python.exe -m pip check
-
-============================================================
-3. CONFIGURAR VARIABLES DE ENTORNO
-============================================================
-
-Si el archivo .env no existe, ejecutar:
-
-Copy-Item .env.ejemplo .env
-
-Abrir el archivo:
-
-code .env
-
-Configurar las credenciales propias de PostgreSQL.
-
-Generar una clave privada de sesion:
-
+Si no existe .env: Copy-Item .env.ejemplo .env
+Configurar DATABASE_URL con credenciales propias y puerto local (5433 en el entorno original). Generar SECRET_KEY privada.
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
-
-Guardar la clave generada en SECRET_KEY dentro del .env.
-
-No publicar ni compartir el archivo .env.
-
-============================================================
-4. PREPARAR LA BASE DE DATOS
-============================================================
-
-ALTERNATIVA A - RESTAURAR RESPALDO
-
-1. Abrir pgAdmin.
-2. Crear una base vacia denominada metrobahia.
-3. Seleccionar Restore.
-4. Elegir el respaldo privado actualizado del proyecto.
-5. Ejecutar la restauracion.
-6. Verificar las tablas y los registros.
-
-No volver a cargar los archivos originales si el respaldo
-ya contiene los datos.
-
-ALTERNATIVA B - INSTALACION DESDE CERO
-
-1. Crear la base de datos metrobahia.
-2. Abrir Query Tool.
-3. Ejecutar esquema.sql.
-4. Aplicar migracion_momento3.sql sobre el esquema inicial
-   cuando corresponda.
-5. Crear los usuarios iniciales.
-6. Iniciar la aplicacion.
-7. Ingresar como administrador.
-8. Cargar los archivos originales en este orden:
-
-   - rutas.xlsx
-   - estaciones.csv
-   - validaciones.xlsx
-   - despachos.xlsx
-
-Realizar una sola carga de cada archivo.
-
-============================================================
-5. VERIFICAR CONEXION A POSTGRESQL
-============================================================
-
-Test-NetConnection -ComputerName localhost -Port 5433
-
-Ajustar el puerto si la instalacion local utiliza otro.
-
-.\.venv\Scripts\python.exe -c "from persistencia import conectar; c=conectar(); print('Conexion exitosa'); c.close()"
-
-============================================================
-6. CREAR USUARIOS INICIALES
-============================================================
-
-Ejecutar solamente si las cuentas no existen.
-
-ADMINISTRADOR:
-
+Restaurar respaldo privado en una base vacia metrobahia, o ejecutar esquema.sql y migracion_momento3.sql desde cero. Crear usuarios solo si no existen:
 .\.venv\Scripts\python.exe auth.py crear --usuario admin --rol administrador
-
-DIRECTOR DE OPERACIONES:
-
 .\.venv\Scripts\python.exe auth.py crear --usuario director_operaciones --rol consulta
-
-Introducir y confirmar las contrasenas solicitadas.
-
-Las contrasenas no se muestran en la terminal.
-
-============================================================
-7. CONFIGURAR INTELIGENCIA ARTIFICIAL
-============================================================
-
-Instalar Ollama desde:
-
-https://ollama.com/download
-
-Descargar el modelo:
-
+Si se instala desde cero, cargar una sola vez rutas.xlsx, estaciones.csv, validaciones.xlsx y despachos.xlsx en ese orden. No recargar si se restauro el respaldo.
 ollama pull qwen2.5:3b
-
-Verificar:
-
 ollama list
-
-Comprobar la API local:
-
-Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -Method Get
-
-Consultar los modelos activos:
-
-ollama ps
-
-============================================================
-8. INICIAR METROBAHIA
-============================================================
-
 .\.venv\Scripts\python.exe app.py
-
-Abrir en el navegador:
-
-http://127.0.0.1:8050/
-
-Ingresar con las credenciales locales autorizadas.
-
-============================================================
-9. EJECUTAR PRUEBAS AUTOMATIZADAS
-============================================================
-
+Abrir http://127.0.0.1:8050/
 .\.venv\Scripts\python.exe -m pytest -v
+Detener servidor local con Ctrl+C.
 
-Resultado de referencia del Momento 3:
+3. AWS — CONFIGURACION DOCUMENTADA
+EC2 Ubuntu 24.04, m7i-flex.large, 30 GiB gp3. SSH solo desde IP autorizada; HTTP/HTTPS publicos. Mantener 5432, 8050 y 11434 sin acceso publico.
+Instalar Git, Nginx, PostgreSQL 18, Python 3.13 mediante uv, Ollama y Certbot. Clonar repositorio en /home/ubuntu/metrobahia.
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python -r requirements-produccion.txt
+Crear rol metrobahia_app y base metrobahia de su propiedad. Restaurar respaldo privado mediante pg_restore --no-owner --no-privileges --single-transaction, usando conexion 127.0.0.1:5432.
+Configurar .env privado (permisos 600) con DATABASE_URL, SECRET_KEY nueva, OLLAMA_URL=http://127.0.0.1:11434, OLLAMA_MODEL=qwen2.5:3b y OLLAMA_TIMEOUT=180. Codificar caracteres reservados de la contrasena en la URL. Renovar credenciales de usuarios restaurados antes de publicar.
+ollama pull qwen2.5:3b
+Instalar deploy/metrobahia.service en /etc/systemd/system/metrobahia.service.
+sudo systemctl daemon-reload
+sudo systemctl enable --now metrobahia
+Para una nueva IP, adaptar nginx.conf y emitir primero un certificado mediante Certbot webroot y perfil shortlived; habilitar el challenge HTTP antes de emitirlo. No copiar claves privadas al repositorio.
+Instalar deploy/nginx.conf en /etc/nginx/sites-available/metrobahia, habilitar enlace en sites-enabled y retirar sitio default si corresponde.
+sudo nginx -t && sudo systemctl reload nginx
+Instalar deploy/reload-nginx.sh en /etc/letsencrypt/renewal-hooks/deploy/ con permisos 755.
+sudo /snap/bin/certbot renew --dry-run
 
-62 pruebas aprobadas.
+4. VERIFICACIONES AWS
+sudo systemctl is-active metrobahia nginx postgresql ollama
+curl -sS -o /dev/null -D - https://3.81.174.244/
+.venv/bin/python -m pytest -v
+Referencia: 62 pruebas aprobadas en 5,56 segundos.
+No detener la instancia durante la evaluacion. La IP puede cambiar al detener e iniciar EC2.
 
-Las pruebas de integracion requieren PostgreSQL activo
-y los datos originales cargados.
-
-Para guardar un nuevo registro:
-
-.\.venv\Scripts\python.exe -m pytest -v --color=no | Tee-Object -FilePath .\docs\06_Pruebas_automatizadas\pruebas_automatizadas_momento3.txt
-
-============================================================
-10. DETENER LA APLICACION
-============================================================
-
-Presionar Ctrl + C en la terminal donde se ejecuta app.py.
-
-No es necesario eliminar el entorno virtual ni la base
-de datos al finalizar una jornada de trabajo.
-
-============================================================
-11. SEGURIDAD
-============================================================
-
-- No publicar el archivo .env.
-- No publicar contrasenas ni claves privadas.
-- No publicar respaldos privados de PostgreSQL.
-- No incluir el entorno virtual .venv en GitHub.
-- Conservar los archivos originales del cliente.
-- Utilizar credenciales propias en cada instalacion.
-- Revisar las evidencias antes de publicarlas.
-- Mantener PostgreSQL y Ollama en el entorno local.
-- Utilizar HTTPS y una configuracion apropiada para
-  produccion durante el despliegue definitivo.
-
-============================================================
-12. DOCUMENTACION Y EVIDENCIAS
-============================================================
-
-Consultar README.md para obtener informacion detallada
-sobre arquitectura, indicadores, seguridad y resultados.
-
-Las evidencias se encuentran en la carpeta docs.
-
-El codigo de las pruebas se encuentra en tests.
-
-Repositorio:
-
-https://github.com/ValentinaCrespo2006/tablero-metrobahia
-
-============================================================
-                METROBAHIA - GRUPO 3
-          UNIVERSIDAD AUTONOMA DEL CARIBE
-                         2026
-============================================================
+5. SEGURIDAD
+No publicar .env, archivos PEM privados, respaldos ni contrasenas. Verificar cookies seguras y limitacion de intentos de acceso. Revisar evidencias y permisos.
+Repositorio: https://github.com/ValentinaCrespo2006/tablero-metrobahia

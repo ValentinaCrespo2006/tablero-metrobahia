@@ -4,14 +4,16 @@
 **Asignatura:** Inteligencia de Negocios  
 **Grupo:** 3  
 **Periodo académico:** 2026-II  
-**Estado:** Momento 3 — Implementación y validación local
+**Estado:** Momento 3 — Implementación, validación local y despliegue web en AWS
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue)
 ![Dash](https://img.shields.io/badge/Dash-4.5.2-purple)
 ![Ollama](https://img.shields.io/badge/Ollama-Qwen_2.5_3B-black)
 ![Pytest](https://img.shields.io/badge/Pruebas-62%2F62-green)
-![Estado](https://img.shields.io/badge/Entorno-Local-orange)
+![Estado](https://img.shields.io/badge/Entorno-AWS-green)
+
+**Acceso web:** [MetroBahía](https://3.81.174.244/) — credenciales autorizadas por canal privado.
 
 ## 1. Descripción del proyecto
 
@@ -33,7 +35,9 @@ Centralizar la información del cliente, garantizar su calidad, facilitar la con
 | David Ospino     | Desarrollador de pantallas               | [DavidOspino2005](https://github.com/DavidOspino2005)         |
 | Valentina Crespo | Responsable de calidad y despliegue      | [ValentinaCrespo2006](https://github.com/ValentinaCrespo2006) |
 
-### Responsabilidades
+### Responsabilidades asignadas
+
+Los siguientes roles corresponden a la distribución prevista del trabajo. Las contribuciones efectivas deben documentarse de acuerdo con las actividades realmente realizadas; los commits acreditan publicaciones y no necesariamente la autoría del desarrollo.
 
 - **Dionisio Ortega:** análisis del negocio, representación del cliente, definición de indicadores, metas y documentación acumulativa.
 - **Erick Mendoza:** diseño de la base de datos, procesos ETL, validación, almacenamiento y trazabilidad.
@@ -47,10 +51,10 @@ Centralizar la información del cliente, garantizar su calidad, facilitar la con
 | ------- | ----------------------------------------------------------------- | ---------------------------------- |
 | 1       | Análisis del cliente, indicadores, modelo de datos y boceto       | Documentado                        |
 | 2       | Base de datos, ETL, validaciones, consultas y pruebas             | Implementado y validado localmente |
-| 3       | Tablero, filtros, semáforos, seguridad, IA y compatibilidad móvil | Implementado y validado localmente |
-| 4       | Pruebas finales y publicación web                                 | Pendiente                          |
+| 3       | Tablero, filtros, semáforos, seguridad, IA y compatibilidad móvil | Implementado y validado en AWS |
+| 4       | Pruebas finales y publicación web                                 | Publicación realizada; cierre académico pendiente                          |
 
-La integración definitiva en GitHub y la entrega académica del Momento 3 se encuentran en preparación.
+La aplicación fue desplegada en AWS el 2 de diciembre de 2026. Se verificaron el acceso HTTPS, los indicadores, los perfiles, el informe PDF y el acceso móvil LTE. El cierre documental y las comprobaciones adicionales de seguridad permanecen pendientes.
 
 ## 5. Funcionalidades
 
@@ -138,7 +142,9 @@ MetroBahia/
 │   ├── 06_Pruebas_automatizadas/
 │   ├── 07_Modulos_administrativos/
 │   ├── 08_Informacion_del_proyecto/
-│   └── 09_Documentacion/
+│   ├── 09_Documentacion/
+│   └── 10_Despliegue_AWS/
+├── deploy/
 ├── tests/
 │   ├── test_carga.py
 │   ├── test_indicadores.py
@@ -166,6 +172,8 @@ MetroBahia/
 ├── persistencia.py
 ├── pruebas_locales.txt
 ├── README.md
+├── produccion.py
+├── requirements-produccion.txt
 ├── requirements.txt
 ├── resultado_prevalidacion.json
 ├── semaforos.py
@@ -475,7 +483,7 @@ La autenticación se implementa mediante Flask-Login y bcrypt.
 - [Registro de expiración automática](docs/04_Seguridad/prueba_expiracion_automatica_sesion.txt)
 - [Rechazo de usuario inactivo](docs/04_Seguridad/captura_acceso_usuario_inactivo.png)
 
-Los controles fueron comprobados localmente. Antes de la publicación web se requiere revisar la configuración de producción, HTTPS y la protección de secretos.
+Los controles automatizados también fueron comprobados en AWS. Se configuraron HTTPS y cookies seguras; resta comprobar los atributos efectivos de las cookies y la limitación de intentos de acceso.
 
 ## 19. Compatibilidad móvil
 
@@ -546,7 +554,7 @@ Verificar:
 ### 20.3. Configurar variables de entorno
 
 ```powershell
-Copy-Item .env.ejemplo .env
+if (-not (Test-Path .env)) { Copy-Item .env.ejemplo .env }
 code .env
 ```
 
@@ -790,6 +798,8 @@ Las evidencias se encuentran organizadas por categorías en la carpeta `docs`.
 | [08_Informacion_del_proyecto](docs/08_Informacion_del_proyecto/) | Información del sistema            |
 | [09_Documentacion](docs/09_Documentacion/)                       | Organización y documentación       |
 
+| [10_Despliegue_AWS](docs/10_Despliegue_AWS/) | 41 capturas y un informe PDF de AWS |
+
 Se organizaron 56 archivos originales de evidencia y se verificó su integridad mediante SHA-256, sin encontrar diferencias respecto al respaldo previo a la reorganización.
 
 ## 24. Seguridad y buenas prácticas del repositorio
@@ -803,19 +813,19 @@ Se organizaron 56 archivos originales de evidencia y se verificó su integridad 
 - Registrar las contribuciones reales de los integrantes.
 - Utilizar Git para el control de versiones.
 - Mantener respaldos independientes del proyecto.
-- Revisar los controles de seguridad antes del despliegue.
+- Mantener la revisión de seguridad durante la operación del despliegue.
 
 El acceso al repositorio debe ajustarse a los requerimientos académicos y a la confidencialidad de la información.
 
 ## 25. Limitaciones y mejoras futuras
 
-- El sistema se ejecuta actualmente en un entorno local.
+- El sistema se ejecuta en AWS y también admite instalación local.
 - El rendimiento de la inteligencia artificial depende de los recursos del equipo.
 - Las metas por ruta requieren validación específica del responsable del negocio.
 - La presión de demanda no representa ocupación real de los vehículos.
 - La ruta R3 presenta limitaciones de información de demanda.
-- Las pruebas móviles se realizaron mediante emulación.
-- La publicación web y la configuración de producción corresponden al Momento 4.
+- Se realizaron pruebas mediante emulación y acceso desde un iPhone físico con LTE.
+- La publicación HTTPS está operativa; queda pendiente el cierre documental y la comprobación adicional de seguridad. La IP pública puede cambiar al detener e iniciar la instancia.
 - La trazabilidad de las recargas accidentales requiere revisión del docente.
 
 ## 26. Entregables
@@ -867,3 +877,16 @@ https://github.com/ValentinaCrespo2006/tablero-metrobahia
 Proyecto académico desarrollado por el Grupo 3 de la asignatura Inteligencia de Negocios de la Universidad Autónoma del Caribe.
 
 Barranquilla, Colombia — 2026.
+
+## 29. Despliegue en AWS (2 de diciembre de 2026)
+
+- EC2 `m7i-flex.large`, us-east-1, Ubuntu 24.04 LTS, 2 vCPU, 8 GiB RAM nominales y 30 GiB gp3.
+- Python 3.13.18, PostgreSQL 18.7, Gunicorn 27.0.1, Nginx 1.24.0 y Ollama con Qwen 2.5 3B.
+- Nginx recibe HTTPS en 443 y reenvía a Gunicorn en 127.0.0.1:8050. PostgreSQL y Ollama permanecen locales al servidor (5432 y 11434). SSH restringido a la IP autorizada.
+- Servicio `metrobahia.service` habilitado con systemd. Certificado Let's Encrypt para la IP pública; renovación programada y simulación exitosa.
+- Base restaurada: 3 rutas, 14 estaciones, 68.871 validaciones, 4.345 despachos, 4 cargas, 1.118 rechazos y 17 índices.
+- Pruebas AWS: 62 aprobadas en 5,56 segundos. Acceso de administrador y consulta, filtros, informe PDF, asistente y acceso móvil LTE comprobados. La visualización de módulos administrativos no equivale a probar nuevas cargas o cambios de usuarios.
+- Evidencias: [despliegue AWS](docs/10_Despliegue_AWS/).
+- Configuración reproducible: `produccion.py`, `requirements-produccion.txt` y `deploy/`. Ver `INSTRUCCIONES.txt`.
+- No publicar credenciales, certificados privados ni respaldos. Compartir con el docente una cuenta de consulta por canal privado. Mantener la instancia activa durante la evaluación y vigilar los créditos.
+- Pendientes: comprobar cookies efectivas, limitación de intentos, cierre documental y entrega académica.
