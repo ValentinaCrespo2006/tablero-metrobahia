@@ -5,12 +5,79 @@ from pathlib import Path
 
 from dash import Dash, Input, Output, State, ctx, dcc, html, no_update
 from persistencia import conectar, cargar, TABLAS
+from flask import abort, has_request_context, request, redirect, session
+from flask_login import current_user
+from auth import iniciar_auth, exigir_admin, sesion_vigente, finalizar_sesion
+from login import registrar_login, token_csrf
+from dashboard import pantalla_dashboard, registrar_dashboard
+from usuarios import pantalla_usuarios, registrar_usuarios
+from pantalla_ia import pantalla_ia, registrar_ia
+from acerca_de import pantalla_acerca
 
-app = Dash(__name__, title='MetroBahía', update_title='Procesando…')
+app = Dash(__name__, title='MetroBahía', update_title='Procesando…', suppress_callback_exceptions=True, meta_tags=[{'name':'viewport','content':'width=device-width, initial-scale=1'}])
 server = app.server
-app.index_string = '''<!DOCTYPE html><html lang="es"><head>{%metas%}<title>{%title%}</title>{%favicon%}{%css%}<style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 95% 0%,#30245b 0%,transparent 45%),radial-gradient(ellipse at 0% 80%,#103847 0%,transparent 45%),#101827;color:#e9eef8;font:14px 'Segoe UI',Arial,sans-serif;min-height:100vh} .shell{width:100%;padding:22px clamp(14px,2.5vw,40px);margin:auto}.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:22px}.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#3478f6,#7955e8);color:white;font-weight:800}.header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}h1{font-size:clamp(24px,2.5vw,34px);margin:0;font-weight:700;letter-spacing:-.7px}h2{font-size:19px;margin:0 0 5px;color:#f5f7fc}h3{font-size:15px;margin:16px 0 10px}p{margin:5px 0 12px;color:#aab7ce;line-height:1.5}.panel{background:#1a2538;border:1px solid #344158;border-radius:17px;padding:19px;min-width:0;box-shadow:0 8px 25px #0002}.workspace{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.65fr);gap:16px;margin-bottom:16px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 16px}.metric{background:#202e44;border:1px solid #37465f;border-radius:12px;padding:14px;min-width:0;border-top:3px solid var(--accent)}.metric span{display:block;color:#b9c5d8;font-size:12px}.metric strong{display:block;font-size:clamp(21px,2.5vw,32px);color:var(--accent);margin-top:5px;font-variant-numeric:tabular-nums}.drop{border:1.5px dashed #7589dc;border-radius:12px;background:#202b46;text-align:center;padding:21px 10px;cursor:pointer;overflow-wrap:anywhere;width:100%}.drop:hover{background:#293858}.upload-icon{display:block;font-size:30px;color:#a7baff;margin-bottom:5px}.button{border:0;border-radius:9px;background:linear-gradient(110deg,#315edc,#7046d8);color:white;font:inherit;font-weight:700;padding:11px 18px;cursor:pointer;margin-top:12px}.button:disabled{opacity:.45;cursor:not-allowed}.selected{font-size:12px;color:#c6d3eb;margin:10px 0;overflow-wrap:anywhere}.notice{padding:10px 12px;border-radius:9px;background:#173b38;color:#91ebc7;font-size:13px;margin:10px 0}.notice.error{background:#4b2937;color:#ffc2ce}.table-wrap{overflow-x:auto;width:100%}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;white-space:nowrap}th{background:#233149;color:#b8c6dd;font-size:12px;font-weight:600}td,th{padding:10px 12px;border-bottom:1px solid #344158}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover{background:#233149}.reason{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:5px 12px;margin:8px 0;font-size:12px}.reason b{text-align:right}.track{grid-column:1/-1;height:5px;border-radius:5px;background:#344158;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#e87987,#f3a06e);border-radius:5px}.muted{color:#aab7ce;font-size:12px}.report-select{margin:10px 0;color:#152238}.status{color:#8ceac2;font-weight:600}.status.bad{color:#ff9eaa}details{margin-top:12px}summary{cursor:pointer;color:#b9c8fc} .history-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}button:focus-visible,summary:focus-visible{outline:2px solid #9ac2ff;outline-offset:3px}@media(max-width:850px){.workspace{grid-template-columns:1fr}.header{align-items:flex-start}.metrics{gap:8px}.metric{padding:10px}}.workspace .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:1400px){.workspace .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.workspace .metric strong{font-size:clamp(20px,1.65vw,30px)}}@media(max-width:950px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){.metrics,.workspace .metrics{grid-template-columns:1fr}}
-</style></head><body>{%app_entry%}<footer>{%config%}{%scripts%}{%renderer%}</footer></body></html>'''
+app.index_string = """<!DOCTYPE html><html lang="es"><head>{%metas%}<title>{%title%}</title>{%favicon%}{%css%}</head><body>{%app_entry%}<footer>{%config%}{%scripts%}{%renderer%}<script>
+(function () {
+    let consultando = false;
+    async function comprobarSesion() {
+        if (consultando) return;
+        consultando = true;
+        try {
+            const respuesta = await fetch('/session-status', {credentials: 'same-origin', cache: 'no-store'});
+            if (respuesta.status === 401) window.location.replace('/login');
+        } catch (error) {
+            // Un fallo temporal de red no equivale a una sesión expirada.
+        } finally {
+            consultando = false;
+        }
+    }
+    window.setInterval(comprobarSesion, 30000);
+    window.addEventListener('focus', comprobarSesion);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) comprobarSesion();
+    });
+})();
+</script></footer></body></html>"""
+iniciar_auth(server)
+registrar_login(server)
+server.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024
+
+@server.before_request
+def proteger_acceso():
+    if request.method == 'POST':
+        origin = request.headers.get('Origin')
+        if request.headers.get('Sec-Fetch-Site') == 'cross-site' or (origin and origin != request.host_url.rstrip('/')):
+            abort(403)
+    if request.path.startswith('/assets/'):
+        return None
+
+    autenticado = current_user.is_authenticated and current_user.is_active
+    vigente = autenticado and sesion_vigente()
+    if not vigente:
+        if autenticado or '_user_id' in session:
+            finalizar_sesion()
+        if request.path == '/login':
+            return None
+        if request.method == 'GET' and request.path in ('/', '/logout'):
+            return redirect('/login')
+        abort(401)
+
+    # Las comprobaciones automáticas y los recursos estáticos no prolongan la sesión.
+    if request.path == '/' or (request.path == '/_dash-update-component' and request.method == 'POST'):
+        sesion_vigente(actualizar=True)
+
+
+@server.route('/session-status', methods=['GET'])
+def estado_sesion():
+    return '', 204
+
+@server.after_request
+def cabeceras(response):
+    if not request.path.startswith('/assets/'):
+        response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    return response
 
 
 def fmt(n):
@@ -83,7 +150,8 @@ def reporte(cid):
     return html.Div([html.H3(a),metrics(l,c,r),aviso('Conciliación correcta: leídas = cargadas + rechazadas.' if correcto else 'Revisar conciliación y motivos.',not correcto),html.H3('Motivos de rechazo'),html.Div(barras) if barras else html.P('Sin filas rechazadas.'),html.Details([html.Summary('Detalle de filas rechazadas (primeras 25)'),tabla(['Fila de origen','Motivo'],detalle,(0,))]) if detalle else None])
 
 
-app.layout=html.Main([
+def pantalla_carga():
+    return html.Main([
     html.Header([html.Div([html.Span('M',className='logo'),html.Span('MetroBahía')],className='brand'),html.H1('Sistema de carga de datos')],className='header'),
     html.Div(id='resumen'),
     html.Div([
@@ -96,6 +164,7 @@ app.layout=html.Main([
 
 @app.callback(Output('seleccion','children'),Input('archivo','filename'))
 def seleccionar(nombre):
+    exigir_admin()
     if not nombre:
         return 'Ningún archivo seleccionado.'
     if nombre not in TABLAS:
@@ -105,6 +174,7 @@ def seleccionar(nombre):
 
 @app.callback(Output('resumen','children'),Output('historial','children'),Output('cantidad','children'),Output('carga_id','options'),Output('carga_id','value'),Output('mensaje','children'),Output('archivo','contents'),Output('archivo','filename'),Input('cargar','n_clicks'),State('archivo','contents'),State('archivo','filename'),running=[(Output('cargar','disabled'),True,False),(Output('cargar','children'),'Procesando…','Cargar archivo'),(Output('archivo','disabled'),True,False)])
 def actualizar(n,contenido,nombre):
+    exigir_admin()
     mensaje=None
     elegido=None
     limpiar=False
@@ -117,7 +187,7 @@ def actualizar(n,contenido,nombre):
                 with tempfile.TemporaryDirectory() as carpeta:
                     ruta=Path(carpeta)/nombre
                     ruta.write_bytes(base64.b64decode(contenido.split(',',1)[1],validate=True))
-                    resultado=cargar(ruta)
+                    resultado=cargar(ruta, id_usuario=int(current_user.id))
                 elegido=resultado['id_carga']
                 mensaje=aviso('Archivo procesado correctamente.')
         rows=historial()
@@ -133,12 +203,47 @@ def actualizar(n,contenido,nombre):
 
 @app.callback(Output('reporte','children'),Input('carga_id','value'))
 def ver_reporte(cid):
+    exigir_admin()
     try:
         return reporte(cid)
     except Exception:
         app.logger.exception('Error consultando reporte')
         return aviso('No se pudo consultar el reporte.',True)
 
+
+def layout():
+    if not has_request_context() or not current_user.is_authenticated:
+        return html.Div()
+    admin = current_user.rol == 'administrador'
+    opciones = [{'label':'Tablero de operaciones','value':'dashboard'}]
+    if admin:
+        opciones += [{'label':'Carga de datos','value':'carga'},{'label':'Gestión de usuarios','value':'usuarios'}]
+    opciones += [{'label':'Acerca de','value':'acerca'}]
+    iconos = {'dashboard':'tablero','carga':'carga','usuarios':'usuarios','acerca':'acerca'}
+    opciones = [{'label':html.Span([html.Span(className='nav-icon nav-'+iconos[o['value']], **{'aria-hidden':'true'}),html.Span(o['label'])],className='nav-label'), 'value':o['value']} for o in opciones]
+    paneles = [html.Div([html.Div([html.Button('✦ MetroBahía AI',id='ai-abrir',n_clicks=0,className='button')],className='ai-launch'),pantalla_dashboard(),html.Div([html.Div([html.Button('Cerrar ×',id='ai-cerrar',n_clicks=0,className='button secondary ai-close'),pantalla_ia()],className='ai-dialog',role='dialog', **{'aria-label':'MetroBahía AI'})],id='ai-ventana',className='ai-overlay',style={'display':'none'})],id='vista-dashboard')]
+    if admin:
+        paneles += [html.Div(pantalla_carga(),id='vista-carga',style={'display':'none'}),html.Div(pantalla_usuarios(),id='vista-usuarios',style={'display':'none'})]
+    else:
+        paneles += [html.Div(id='vista-carga',style={'display':'none'}),html.Div(id='vista-usuarios',style={'display':'none'})]
+    paneles += [html.Div(pantalla_acerca(),id='vista-acerca',style={'display':'none'})]
+    return html.Div([html.Aside([html.Div([html.Span('M',className='logo'),html.Span('MetroBahía')],className='brand'),html.Div([html.P('MENÚ PRINCIPAL',className='eyebrow'),dcc.RadioItems(id='bi-menu',options=opciones,value='dashboard',className='navigation')]),html.Div(html.A('Cerrar sesión',href='/logout',className='button secondary logout-link'),className='sidebar-bottom')],className='sidebar'),html.Main([html.Header([html.Div('METROBAHÍA / BUSINESS INTELLIGENCE',className='eyebrow'),html.Div([html.Strong({'admin': 'Admin', 'director_operaciones': 'Director de Operaciones'}.get(current_user.username, current_user.username)),html.Div(current_user.rol.title(),className='muted')],className='user-pill')],className='bi-top'),*paneles],className='bi-main')],className='app-frame')
+
+app.layout = layout
+
+@app.callback(Output('vista-dashboard','style'),Output('vista-carga','style'),Output('vista-usuarios','style'),Output('vista-acerca','style'),Input('bi-menu','value'))
+def navegar(vista):
+    if vista in ('carga','usuarios'):
+        exigir_admin()
+    return tuple({'display':'block' if vista==v else 'none'} for v in ('dashboard','carga','usuarios','acerca'))
+
+@app.callback(Output('ai-ventana','style'),Input('ai-abrir','n_clicks'),Input('ai-cerrar','n_clicks'),Input('bi-menu','value'),prevent_initial_call=True)
+def mostrar_asistente(abrir,cerrar,vista):
+    return {'display':'flex' if ctx.triggered_id=='ai-abrir' and vista=='dashboard' else 'none'}
+
+registrar_dashboard(app)
+registrar_usuarios(app)
+registrar_ia(app)
 
 if __name__=='__main__':
     app.run(host='127.0.0.1',port=8050,debug=False)
