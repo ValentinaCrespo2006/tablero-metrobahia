@@ -24,14 +24,16 @@ def numero(v, nombre, entero=False):
     if n<0: raise Rechazo(nombre+' negativo')
     if entero and n!=int(n): raise Rechazo(nombre+' no entero')
     return int(n) if entero else n
-def fecha(v):
+ARCHIVO_CIERRE = 'Cliente2_validaciones_noviembre.xlsx'
+
+def fecha(v, inicio=dt.date(2025,11,1), fin=dt.date(2026,10,31)):
     if v is None: raise Rechazo('Fecha vacía')
     if str(v).strip().upper()=='SUBTOTAL': raise Rechazo('Fila SUBTOTAL')
     conocida=isinstance(v,dt.datetime)
     try:
         f=v if conocida else dt.datetime.strptime(texto(v),'%d/%m/%Y')
     except ValueError: raise Rechazo('Fecha inválida')
-    if not dt.date(2025,11,1)<=f.date()<=dt.date(2026,10,31): raise Rechazo('Fecha fuera del periodo')
+    if not inicio<=f.date()<=fin: raise Rechazo('Fecha fuera del periodo')
     return f,conocida
 def filas(path):
     if path.suffix=='.csv':
@@ -42,7 +44,7 @@ def filas(path):
         w=load_workbook(path,read_only=True,data_only=True)
         try:
             for i,r in enumerate(w.active.values,1):
-                if i>(5 if path.name=='validaciones.xlsx' else 1): yield i,r
+                if i>(5 if path.name in ('validaciones.xlsx', ARCHIVO_CIERRE) else 1): yield i,r
         finally: w.close()
 def revisar(nombre,r,rutas,estaciones):
     if nombre=='rutas.xlsx':
@@ -51,8 +53,13 @@ def revisar(nombre,r,rutas,estaciones):
         c,n,ruta,cajero=r; ruta=texto(ruta).upper()
         if ruta not in rutas: raise Rechazo('Ruta inexistente')
         return texto(c).upper(),texto(n),ruta,categoria(cajero,{'si':True,'no':False})
-    if nombre=='validaciones.xlsx':
-        f,e,t,tip,p=r; f,h=fecha(f); e=texto(e).upper()
+    if nombre in ('validaciones.xlsx', ARCHIVO_CIERRE):
+        f,e,t,tip,p=r
+        if nombre == ARCHIVO_CIERRE:
+            f,h=fecha(f, dt.date(2026,11,1), dt.date(2026,11,30))
+        else:
+            f,h=fecha(f)
+        e=texto(e).upper()
         if e not in estaciones: raise Rechazo('Estación inexistente')
         return f,h,e,texto(t),categoria(tip,TIPOS),numero(p,'Pasaje')
     f,ruta,fr,p,real=r; f,_=fecha(f); ruta=texto(ruta).upper()

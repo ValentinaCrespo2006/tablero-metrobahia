@@ -4,13 +4,15 @@ from contextlib import closing
 from dotenv import load_dotenv
 import psycopg2
 from psycopg2.extras import execute_values
-from carga import BASE,ARCHIVOS,procesar,resumen
+from carga import BASE,ARCHIVOS,procesar,resumen,ARCHIVO_CIERRE
 load_dotenv()
 TABLAS={
 'rutas.xlsx':('rutas','cod_ruta,nombre,km_recorrido,buses_asignados','cod_ruta'),
 'estaciones.csv':('estaciones','cod_estacion,estacion,ruta,tiene_cajero','cod_estacion'),
 'validaciones.xlsx':('validaciones','fecha_hora,hora_conocida,cod_estacion,id_tarjeta,tipo_tarjeta,valor_pasaje','fecha_hora,hora_conocida,cod_estacion,id_tarjeta,tipo_tarjeta,valor_pasaje'),
 'despachos.xlsx':('despachos','fecha,cod_ruta,franja,despachos_programados,despachos_realizados','fecha,cod_ruta,franja')}
+TABLAS[ARCHIVO_CIERRE] = TABLAS['validaciones.xlsx']
+
 def conectar(): return psycopg2.connect(os.environ['DATABASE_URL'])
 def cargar(path, id_usuario=None):
     path=Path(path); tabla,cols,llave=TABLAS[path.name]
