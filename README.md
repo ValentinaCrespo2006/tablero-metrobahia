@@ -4,20 +4,20 @@
 **Asignatura:** Inteligencia de Negocios  
 **Grupo:** 3  
 **Periodo académico:** 2026-II  
-**Estado:** Momento 3 — Implementado, desplegado en AWS y entregado en EXIA
+**Estado:** Momento 4 — Implementación técnica y pruebas completadas; validación formal con el cliente y entrega final pendientes
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue)
 ![Dash](https://img.shields.io/badge/Dash-4.5.2-purple)
 ![Ollama](https://img.shields.io/badge/Ollama-Qwen_2.5_3B-black)
-![Pytest](https://img.shields.io/badge/Pruebas-78%2F78-green)
+![Pytest](https://img.shields.io/badge/Pruebas-116%2F116-green)
 ![Estado](https://img.shields.io/badge/Entorno-AWS-green)
 
 **Acceso web:** [MetroBahía](https://3.81.174.244/) — credenciales autorizadas por canal privado.
 
 ## 1. Descripción del proyecto
 
-MetroBahía es un sistema de inteligencia de negocios desarrollado para analizar la demanda, los ingresos por pasajes y el cumplimiento de despachos de un servicio de transporte.
+MetroBahía corresponde al Cliente 2 (transporte), asignado al Grupo 3. MetroBahía es un sistema de inteligencia de negocios desarrollado para analizar la demanda, los ingresos por pasajes y el cumplimiento de despachos de un servicio de transporte.
 
 Integra una base de datos PostgreSQL, procesos ETL, indicadores de gestión, visualizaciones interactivas, autenticación por perfiles e inteligencia artificial local para apoyar la toma de decisiones operativas y financieras.
 
@@ -47,11 +47,12 @@ Los siguientes roles corresponden a la distribución prevista del trabajo. Las c
 
 ## 4. Estado del proyecto
 
-| Momento | Alcance                                                           | Estado                             |
-| ------- | ----------------------------------------------------------------- | ---------------------------------- |
-| 1       | Análisis del cliente, indicadores, modelo de datos y boceto       | Documentado                        |
-| 2       | Base de datos, ETL, validaciones, consultas y pruebas             | Implementado y validado localmente |
-| 3       | Tablero, filtros, semáforos, seguridad, IA y compatibilidad móvil | Implementado y validado en AWS |
+| Momento | Alcance                                                             | Estado                                                                    |
+| ------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1       | Análisis del cliente, indicadores, modelo de datos y boceto         | Documentado                                                               |
+| 2       | Base de datos, ETL, validaciones, consultas y pruebas               | Implementado y validado localmente                                        |
+| 3       | Tablero, filtros, semáforos, seguridad, IA y compatibilidad móvil   | Implementado y validado en AWS                                            |
+| 4       | Pruebas, archivo de cierre, acceso docente y validación con cliente | Implementación técnica comprobada; validación formal y entrega pendientes |
 
 La aplicación fue desplegada en AWS el 2 de diciembre de 2026. Se verificaron el acceso HTTPS, los indicadores, los perfiles, el informe PDF y el acceso móvil LTE. El cierre documental del Momento 3 y las comprobaciones adicionales de seguridad se realizaron el 2 de diciembre de 2026. El documento acumulativo fue entregado en EXIA a las 16:52 (hora colombiana). Posteriormente se publicó una mejora de rendimiento y concurrencia de MetroBahía AI, validada con 78 pruebas automatizadas en AWS. Los requerimientos académicos adicionales se mantienen sujetos a las indicaciones del docente.
 
@@ -145,12 +146,18 @@ MetroBahia/
 │   ├── 07_Modulos_administrativos/
 │   ├── 08_Informacion_del_proyecto/
 │   ├── 09_Documentacion/
-│   └── 10_Despliegue_AWS/
+│   ├── 10_Despliegue_AWS/
+│   ├── 11_Momento4/
+│   └── decisiones.md
 ├── deploy/
 ├── tests/
 │   ├── test_carga.py
 │   ├── test_indicadores.py
-│   └── test_seguridad.py
+│   ├── test_seguridad.py
+│   ├── test_momento4_carga.py
+│   ├── test_momento4_indicadores.py
+│   ├── test_momento4_integracion.py
+│   └── test_momento4_acceso.py
 ├── .env.ejemplo
 ├── .gitignore
 ├── acerca_de.py
@@ -169,6 +176,7 @@ MetroBahia/
 ├── INSTRUCCIONES.txt
 ├── login.py
 ├── migracion_momento3.sql
+├── migracion_momento4.sql
 ├── ollama_cliente.py
 ├── pantalla_ia.py
 ├── persistencia.py
@@ -187,28 +195,29 @@ Los archivos `.env`, los entornos virtuales y los respaldos privados se mantiene
 
 ## 9. Componentes principales
 
-| Archivo                              | Responsabilidad                                   |
-| ------------------------------------ | ------------------------------------------------- |
-| app.py                               | Aplicación principal y navegación                 |
-| auth.py                              | Autenticación, autorización y sesiones            |
-| login.py                             | Interfaz y flujo de inicio y cierre de sesión     |
-| carga.py                             | Validación y normalización de datos               |
-| persistencia.py                      | Conexión, almacenamiento y registro de cargas     |
-| consultas.py                         | Consultas de información                          |
-| dashboard.py                         | Tablero, filtros y visualizaciones                |
-| indicadores.py                       | Ejecución de consultas de indicadores             |
-| indicadores.sql                      | Cálculos de negocio en PostgreSQL                 |
-| semaforos.py                         | Clasificación de indicadores                      |
-| usuarios.py                          | Administración de usuarios                        |
-| alcance_ia.py                        | Identificación del periodo y ruta de una consulta |
+| Archivo                              | Responsabilidad                                                     |
+| ------------------------------------ | ------------------------------------------------------------------- |
+| app.py                               | Aplicación principal y navegación                                   |
+| auth.py                              | Autenticación, autorización y sesiones                              |
+| login.py                             | Interfaz y flujo de inicio y cierre de sesión                       |
+| carga.py                             | Validación y normalización de datos                                 |
+| persistencia.py                      | Conexión, almacenamiento y registro de cargas                       |
+| consultas.py                         | Consultas de información                                            |
+| dashboard.py                         | Tablero, filtros y visualizaciones                                  |
+| indicadores.py                       | Ejecución de consultas de indicadores                               |
+| indicadores.sql                      | Cálculos de negocio en PostgreSQL                                   |
+| semaforos.py                         | Clasificación de indicadores                                        |
+| usuarios.py                          | Administración de usuarios                                          |
+| alcance_ia.py                        | Identificación del periodo y ruta de una consulta                   |
 | contexto_ia.py                       | Clasificación de consultas, respuestas directas y contexto compacto |
-| ollama_cliente.py                    | Comunicación con Ollama y control compartido de concurrencia |
-| pantalla_ia.py                       | Interfaz del asistente conversacional             |
-| analisis_ia.py                       | Análisis, recomendaciones e informes PDF          |
-| acerca_de.py                         | Información del proyecto                          |
-| esquema.sql                          | Estructura inicial de la base de datos            |
-| migracion_momento3.sql               | Actualización de la estructura para el Momento 3  |
-| diagnostico_indicadores_momento3.sql | Comprobación de los indicadores                   |
+| ollama_cliente.py                    | Comunicación con Ollama y control compartido de concurrencia        |
+| pantalla_ia.py                       | Interfaz del asistente conversacional                               |
+| analisis_ia.py                       | Análisis, recomendaciones e informes PDF                            |
+| acerca_de.py                         | Información del proyecto                                            |
+| esquema.sql                          | Estructura inicial de la base de datos                              |
+| migracion_momento3.sql               | Actualización de la estructura para el Momento 3                    |
+| migracion_momento4.sql               | Ampliación del periodo de almacenamiento a noviembre de 2026        |
+| diagnostico_indicadores_momento3.sql | Comprobación de los indicadores                                     |
 
 ## 10. Base de datos
 
@@ -242,7 +251,7 @@ Los archivos originales se conservan sin modificaciones.
 | [validaciones.xlsx](datos_cliente/validaciones.xlsx) | Validaciones y valores de pasajes  |
 | [despachos.xlsx](datos_cliente/despachos.xlsx)       | Despachos programados y realizados |
 
-Periodo de información: noviembre de 2025 a octubre de 2026.
+Periodo de los cuatro archivos iniciales: noviembre de 2025 a octubre de 2026. El archivo de cierre `Cliente2_validaciones_noviembre.xlsx`, suministrado por el docente en EXIA, añade validaciones de noviembre de 2026. Se conserva su nombre y contenido original. No incluye despachos de noviembre.
 
 ## 12. Resultados del proceso ETL
 
@@ -256,7 +265,7 @@ Periodo de información: noviembre de 2025 a octubre de 2026.
 
 **Tasa de aceptación: 98,50 %.**
 
-### Motivos de rechazo
+### Motivos de rechazo históricos (Momento 2)
 
 | Archivo      | Motivo                 |     Filas |
 | ------------ | ---------------------- | --------: |
@@ -283,6 +292,26 @@ Los archivos originales y registros válidos se conservaron.
 ### Evidencia de carga
 
 ![Sistema de carga de datos](docs/07_Modulos_administrativos/captura_admin_carga_datos.png)
+
+### Cierre del Momento 4 (3 de diciembre de 2026)
+
+| Archivo                              |     Leídas |   Cargadas | Rechazadas |
+| ------------------------------------ | ---------: | ---------: | ---------: |
+| Cliente2_validaciones_noviembre.xlsx |      5.686 |      5.600 |         86 |
+| **Acumulado de cinco cargas**        | **80.037** | **78.833** |  **1.204** |
+
+Aceptación del cierre: 98,49 %. Aceptación acumulada: 98,50 %. Conciliación: 5.686 = 5.600 + 86. Carga desde la interfaz publicada a las 15:13:37 (Colombia), sin modificar el archivo original.
+
+| Motivo de rechazo del cierre    |  Filas |
+| ------------------------------- | -----: |
+| Fila duplicada / llave repetida |     28 |
+| Pasaje no numérico              |     20 |
+| Fecha vacía                     |     14 |
+| Pasaje negativo                 |     14 |
+| Estación inexistente            |     10 |
+| **Total**                       | **86** |
+
+Evidencias: [reporte de carga](docs/11_Momento4/captura_m4_carga_noviembre.png), [rechazos](docs/11_Momento4/captura_m4_motivos_rechazo_noviembre.png) y [historial](docs/11_Momento4/captura_m4_historial_cargas.png).
 
 ## 13. Indicadores de negocio
 
@@ -351,6 +380,21 @@ Periodo: octubre de 2026. Todas las rutas.
 
 Evidencia: [Comprobación de indicadores en Excel](docs/01_Indicadores_y_semaforos/comprobacion_indicadores.xlsx).
 
+### Resultados del Momento 4 — noviembre de 2026, todas las rutas
+
+| Indicador                        | Resultado | Estado    |
+| -------------------------------- | --------: | --------- |
+| Cumplimiento de despachos        |       N/D | Gris      |
+| Validaciones por día hábil       |    223,62 | Favorable |
+| Crecimiento mensual de ingresos  |   -3,55 % | Crítico   |
+| Déficit diario de despachos      |       N/D | Gris      |
+| Participación de tarifa reducida |   24,04 % | Favorable |
+| Presión máxima por franja        |       N/D | Gris      |
+
+5.600 validaciones; ingresos de $14.858.100 COP frente a $15.404.700 COP en octubre; variación de -$546.600 COP. No hay despachos suministrados para noviembre: N/D no equivale a cero. La serie histórica de ingresos comprende 13 meses.
+
+[Tablero](docs/11_Momento4/captura_m4_tablero_noviembre.png) · [Gráficas](docs/11_Momento4/captura_m4_graficas_noviembre.png).
+
 ## 14. Semáforos de desempeño
 
 | Indicador                  | Favorable   | Alerta                                  | Crítico              |
@@ -409,14 +453,14 @@ Cuando no se especifica un periodo, el sistema utiliza el último mes disponible
 - Se comprobó con usuarios simultáneos que una consulta numérica puede responder mientras otro usuario genera un análisis.
 - Las preguntas abiertas siguen utilizando el modelo cuando corresponde. Se observó una respuesta en aproximadamente 30 segundos en AWS; este tiempo no es una garantía de latencia.
 
-| Consulta comprobada | Resultado |
-| --- | ---: |
-| Cumplimiento de octubre, todas las rutas | 95,56 % |
-| Ingresos de octubre | $15.404.700 COP |
-| Despachos programados | 3.488 |
-| Despachos realizados | 3.333 |
-| Presión máxima | 2,65 |
-| Cumplimiento de octubre, R1 | 97,04 % |
+| Consulta comprobada                      |       Resultado |
+| ---------------------------------------- | --------------: |
+| Cumplimiento de octubre, todas las rutas |         95,56 % |
+| Ingresos de octubre                      | $15.404.700 COP |
+| Despachos programados                    |           3.488 |
+| Despachos realizados                     |           3.333 |
+| Presión máxima                           |            2,65 |
+| Cumplimiento de octubre, R1              |         97,04 % |
 
 La prueba de concurrencia corresponde al escenario descrito, no a una prueba de carga masiva. Las recomendaciones generadas deben contrastarse con los indicadores y metas vigentes; por ejemplo, las validaciones diarias de octubre ya superan la meta de 200.
 
@@ -460,6 +504,12 @@ La aplicación utiliza ReportLab para generar informes PDF.
 La inteligencia artificial se ejecuta mediante Ollama en el mismo servidor AWS en producción y en el equipo del usuario en el entorno de desarrollo local. Su tiempo de respuesta depende del equipo, la disponibilidad del modelo en memoria y la complejidad de la consulta.
 
 Las recomendaciones constituyen apoyo a la decisión y deben ser revisadas por el responsable de operaciones.
+
+### Validación de IA del Momento 4
+
+El asistente reconoció noviembre sin reentrenamiento: validaciones, ingresos, variación, crecimiento, promedio hábil y tarifa reducida coincidieron con el tablero. Respondió N/D para cumplimiento y presión. En consultas abiertas se observaron recomendaciones que repiten metas ya alcanzadas o aluden a indicadores sin datos; deben revisarse antes de decidir. El informe PDF distingue N/D de cero; su conclusión menciona priorizar alertas aunque registra cero alertas y un indicador crítico.
+
+[Análisis](docs/11_Momento4/captura_m4_ia_analisis_noviembre.png) · [Informe PDF original](docs/11_Momento4/informe_m4_ia_noviembre.pdf).
 
 ## 18. Autenticación y seguridad
 
@@ -507,6 +557,12 @@ La autenticación se implementa mediante Flask-Login y bcrypt.
 - [Rechazo de usuario inactivo](docs/04_Seguridad/captura_acceso_usuario_inactivo.png)
 
 Los controles automatizados también fueron comprobados en AWS. Se verificaron los atributos Secure, HttpOnly y SameSite=Lax de las cookies de sesión, la redirección HTTP a HTTPS y el cierre de sesión con recarga posterior. Nginx limita las solicitudes POST a `/login` a una tasa de cinco por minuto por IP, con una ráfaga de cinco solicitudes adicionales; la prueba observó HTTP 429 en las solicitudes séptima y octava. Este control complementa la autenticación y no constituye una auditoría integral de seguridad.
+
+### Comprobaciones del Momento 4 (3 de diciembre)
+
+Se creó `docente` con perfil administrador y se comprobó su inicio de sesión desde incógnito. Se verificaron redirección desde la raíz sin sesión, rechazo de credenciales incorrectas y ausencia de módulos administrativos para el perfil consulta. La consulta de PostgreSQL confirmó cinco registros con formato bcrypt de 60 caracteres, sin mostrar hashes ni contraseñas. Las credenciales del docente se entregan exclusivamente por el campo privado indicado en EXIA.
+
+[Acceso docente](docs/11_Momento4/captura_m4_acceso_docente_incognito.png) · [Redirección](docs/11_Momento4/captura_m4_redireccion_sin_autenticacion.png) · [Perfil consulta](docs/11_Momento4/captura_m4_restriccion_perfil_consulta.png) · [bcrypt](docs/11_Momento4/captura_m4_verificacion_bcrypt.png).
 
 ## 19. Compatibilidad móvil
 
@@ -624,7 +680,7 @@ No ejecutar nuevamente la carga de los archivos si el respaldo ya contiene los d
 2. Abrir Query Tool en pgAdmin.
 3. Ejecutar `esquema.sql`.
 4. Ejecutar `migracion_momento3.sql` cuando corresponda al esquema inicial.
-5. Crear el usuario administrador mediante el procedimiento de inicialización del proyecto.
+5. Crear el usuario administrador mediante el procedimiento de inicialización del proyecto. El esquema actualizado ya admite noviembre; para una base histórica existente, respaldar y aplicar `migracion_momento4.sql` una sola vez si conserva las restricciones antiguas.
 6. Cargar los archivos originales una sola vez.
 
 ### Creación de usuarios iniciales
@@ -673,6 +729,7 @@ Orden de carga:
 2. estaciones.csv
 3. validaciones.xlsx
 4. despachos.xlsx
+5. Cliente2_validaciones_noviembre.xlsx (archivo original de EXIA, desde la interfaz web).
 
 No combinar dos métodos de carga sobre los mismos archivos.
 
@@ -724,28 +781,36 @@ El servidor de desarrollo es exclusivo para las pruebas locales y no debe utiliz
 
 El proyecto utiliza pytest para verificar los procesos de validación de datos, autorización, expiración de sesiones, semáforos, integración con PostgreSQL y concurrencia y respuestas del asistente de IA.
 
-| Archivo             | Pruebas aprobadas |
-| ------------------- | ----------------: |
-| test_carga.py       |                 4 |
-| test_seguridad.py   |                12 |
-| test_indicadores.py |                46 |
-| test_ia_concurrencia.py |             16 |
-| **Total**           |            **78** |
+| Archivo                      | Pruebas aprobadas |
+| ---------------------------- | ----------------: |
+| test_carga.py                |                 4 |
+| test_seguridad.py            |                12 |
+| test_indicadores.py          |                46 |
+| test_ia_concurrencia.py      |                16 |
+| test_momento4_carga.py       |                22 |
+| test_momento4_indicadores.py |                 6 |
+| test_momento4_integracion.py |                 4 |
+| test_momento4_acceso.py      |                 6 |
+| **Total**                    |           **116** |
 
 ### Resultados detallados
 
-| Categoría                        | Aprobadas |
-| -------------------------------- | --------: |
-| Validación de datos              |         4 |
-| Autorización por perfiles        |         4 |
-| Expiración de sesiones           |         8 |
-| Clasificación de semáforos       |        29 |
-| Datos no disponibles o inválidos |         6 |
-| Indicador desconocido            |         1 |
-| Validación de periodos           |         3 |
-| Integración con PostgreSQL       |         7 |
-| IA: consultas directas, concurrencia y respaldo | 16 |
-| **Total**                        |    **78** |
+| Categoría                                       | Aprobadas |
+| ----------------------------------------------- | --------: |
+| Validación de datos                             |         4 |
+| Autorización por perfiles                       |         4 |
+| Expiración de sesiones                          |         8 |
+| Clasificación de semáforos                      |        29 |
+| Datos no disponibles o inválidos                |         6 |
+| Indicador desconocido                           |         1 |
+| Validación de periodos                          |         3 |
+| Integración con PostgreSQL                      |         7 |
+| IA: consultas directas, concurrencia y respaldo |        16 |
+| Carga y reglas del Momento 4                    |        22 |
+| Indicadores de noviembre                        |         6 |
+| Integración controlada PostgreSQL               |         4 |
+| Acceso HTTP mediante cliente Flask              |         6 |
+| **Total**                                       |   **116** |
 
 Ejecución local inicial (1 de diciembre de 2026):
 
@@ -755,13 +820,15 @@ Ejecución local inicial (1 de diciembre de 2026):
 
 Ejecución inicial en AWS (2 de diciembre de 2026): 62 pruebas en 5,56 segundos.
 
-Última ejecución en AWS tras la optimización (2 de diciembre de 2026):
+Ejecución en AWS tras la optimización (2 de diciembre de 2026):
 
 ```text
 78 passed in 3.70s
 ```
 
 Las 16 pruebas nuevas comprueban consultas directas con el modelo ocupado, manejo del bloqueo y del timeout, respuestas de respaldo, contexto compacto y presión sin datos. Incluyen simulaciones y se complementaron con comprobaciones funcionales desde la web.
+
+El 3 de diciembre de 2026 se aprobaron 106 pruebas en 3,66 s, luego 10 pruebas de integración y acceso en 0,41 s y finalmente **116 pruebas en 3,90 s**. Se añadieron 38 casos respecto al Momento 3.
 
 El 100 % de aprobación corresponde a las pruebas ejecutadas y no implica cobertura total del código.
 
@@ -771,7 +838,7 @@ El 100 % de aprobación corresponde a las pruebas ejecutadas y no implica cobert
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Las pruebas de integración requieren PostgreSQL activo y los datos originales cargados, debido a que comparan resultados de referencia conocidos.
+Las pruebas de referencia requieren PostgreSQL activo y los cinco archivos cargados en la base de referencia. Las pruebas controladas requieren adicionalmente una base independiente `metrobahia_test` con el esquema actualizado, permisos para el rol de conexión y tablas de negocio vacías. No usar datos reales en esa base; la prueba verifica su nombre y limpia sus datos temporales. Ver INSTRUCCIONES.txt para la preparación y ejecución. El comando explícito en AWS es `.venv/bin/python -m pytest tests test_ia_concurrencia.py -v`.
 
 ### Guardar resultados
 
@@ -786,6 +853,8 @@ Las pruebas de integración requieren PostgreSQL activo y los datos originales c
 [Registro histórico de pytest: 62 pruebas](docs/06_Pruebas_automatizadas/pruebas_automatizadas_momento3.txt).
 
 La actualización de 78 pruebas corresponde al commit [fc71dfe](https://github.com/ValentinaCrespo2006/tablero-metrobahia/commit/fc71dfeae98baacd7f35d6ad770451f1228f7e24).
+
+[116 pruebas aprobadas](docs/11_Momento4/captura_m4_pytest_116_pruebas.png) · [Integración](docs/11_Momento4/captura_m4_pruebas_integracion.png) · [Base de pruebas](docs/11_Momento4/captura_m4_base_datos_pruebas.png).
 
 ## 22. Hallazgos y decisiones de negocio
 
@@ -819,22 +888,28 @@ La participación de tarifa reducida fue de 25,06 %, dentro del rango favorable.
 
 **Decisión propuesta:** continuar el seguimiento de la composición tarifaria y su comportamiento por periodo.
 
+### Noviembre de 2026
+
+Priorizar la investigación de la caída de ingresos (-3,55 %), mantener los indicadores favorables y solicitar los despachos faltantes antes de recomendar cambios de oferta. Las decisiones propuestas no equivalen a decisiones aprobadas por el cliente. Consultar [registro de decisiones](docs/decisiones.md).
+
 ## 23. Evidencias del proyecto
 
 Las evidencias se encuentran organizadas por categorías en la carpeta `docs`.
 
-| Carpeta                                                          | Contenido                          |
-| ---------------------------------------------------------------- | ---------------------------------- |
-| [01_Indicadores_y_semaforos](docs/01_Indicadores_y_semaforos/)   | Comprobación de indicadores        |
-| [02_Tablero_de_operaciones](docs/02_Tablero_de_operaciones/)     | Gráficas y registros               |
-| [03_Inteligencia_artificial](docs/03_Inteligencia_artificial/)   | Ollama e informes PDF              |
-| [04_Seguridad](docs/04_Seguridad/)                               | Autenticación, permisos y sesiones |
-| [05_Compatibilidad_movil](docs/05_Compatibilidad_movil/)         | Verificaciones responsive          |
-| [06_Pruebas_automatizadas](docs/06_Pruebas_automatizadas/)       | Código y resultados de pytest      |
-| [07_Modulos_administrativos](docs/07_Modulos_administrativos/)   | Carga y gestión de usuarios        |
-| [08_Informacion_del_proyecto](docs/08_Informacion_del_proyecto/) | Información del sistema            |
-| [09_Documentacion](docs/09_Documentacion/)                       | Organización y documentación       |
-| [10_Despliegue_AWS](docs/10_Despliegue_AWS/) | Evidencias del despliegue, seguridad y funcionamiento en AWS |
+| Carpeta                                                          | Contenido                                                    |
+| ---------------------------------------------------------------- | ------------------------------------------------------------ |
+| [01_Indicadores_y_semaforos](docs/01_Indicadores_y_semaforos/)   | Comprobación de indicadores                                  |
+| [02_Tablero_de_operaciones](docs/02_Tablero_de_operaciones/)     | Gráficas y registros                                         |
+| [03_Inteligencia_artificial](docs/03_Inteligencia_artificial/)   | Ollama e informes PDF                                        |
+| [04_Seguridad](docs/04_Seguridad/)                               | Autenticación, permisos y sesiones                           |
+| [05_Compatibilidad_movil](docs/05_Compatibilidad_movil/)         | Verificaciones responsive                                    |
+| [06_Pruebas_automatizadas](docs/06_Pruebas_automatizadas/)       | Código y resultados de pytest                                |
+| [07_Modulos_administrativos](docs/07_Modulos_administrativos/)   | Carga y gestión de usuarios                                  |
+| [08_Informacion_del_proyecto](docs/08_Informacion_del_proyecto/) | Información del sistema                                      |
+| [09_Documentacion](docs/09_Documentacion/)                       | Organización y documentación                                 |
+| [10_Despliegue_AWS](docs/10_Despliegue_AWS/)                     | Evidencias del despliegue, seguridad y funcionamiento en AWS |
+
+| [11_Momento4](docs/11_Momento4/) | Cierre, pruebas, indicadores y seguridad |
 
 Se organizaron 56 archivos originales de evidencia y se verificó su integridad mediante SHA-256, sin encontrar diferencias respecto al respaldo previo a la reorganización.
 
@@ -897,6 +972,13 @@ El acceso al repositorio debe ajustarse a los requerimientos académicos y a la 
 - Evidencias organizadas.
 - Documentación acumulativa.
 
+### Momento 4
+
+- Migración de fechas y carga del archivo de cierre.
+- 116 pruebas aprobadas y base de pruebas independiente.
+- Acceso docente y seguridad comprobados.
+- Evidencias y registro de decisiones.
+
 ## 27. Repositorio
 
 https://github.com/ValentinaCrespo2006/tablero-metrobahia
@@ -919,7 +1001,6 @@ Barranquilla, Colombia — 2026.
 - Pruebas AWS: 62 aprobadas inicialmente en 5,56 segundos y 78 aprobadas tras la optimización en 3,70 segundos. Acceso de administrador y consulta, filtros, informe PDF, asistente y acceso móvil LTE comprobados. La visualización de módulos administrativos no equivale a probar nuevas cargas o cambios de usuarios.
 - Evidencias: [despliegue AWS](docs/10_Despliegue_AWS/).
 - Configuración reproducible: `produccion.py`, `requirements-produccion.txt` y `deploy/`. Ver `INSTRUCCIONES.txt`.
-- No publicar credenciales, certificados privados ni respaldos. Compartir con el docente una cuenta de consulta por canal privado. Mantener la instancia activa durante la evaluación y vigilar los créditos.
+- No publicar credenciales, certificados privados ni respaldos. Compartir con el docente la cuenta `docente` de perfil administrador por el campo privado indicado en EXIA; usar una cuenta de consulta para la validación externa. Mantener la instancia activa durante la evaluación y vigilar los créditos.
 - Seguridad adicional verificada: atributos de cookies, limitación de solicitudes de autenticación con HTTP 429 y cierre de sesión.
 - Concurrencia verificada: consultas numéricas durante una generación de análisis, con control compartido de Ollama.
-
