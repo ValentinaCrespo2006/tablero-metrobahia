@@ -13,15 +13,15 @@ python -m venv .venv
 Si no existe .env: Copy-Item .env.ejemplo .env
 Configurar DATABASE_URL con credenciales propias y puerto local (5433 en el entorno original). Generar SECRET_KEY privada.
 .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
-Restaurar respaldo privado en una base vacia metrobahia, o ejecutar esquema.sql y migracion_momento3.sql desde cero. Crear usuarios solo si no existen:
+Restaurar respaldo privado actualizado en una base vacia metrobahia, o ejecutar esquema.sql y migracion_momento3.sql desde cero. Para una base existente con limites antiguos, respaldar y aplicar migracion_momento4.sql una sola vez. No aplicar esta migracion a ciegas sobre una base ya actualizada. Crear usuarios solo si no existen:
 .\.venv\Scripts\python.exe auth.py crear --usuario admin --rol administrador
 .\.venv\Scripts\python.exe auth.py crear --usuario director_operaciones --rol consulta
-Si se instala desde cero, cargar una sola vez rutas.xlsx, estaciones.csv, validaciones.xlsx y despachos.xlsx en ese orden. No recargar si se restauro el respaldo.
+Si se instala desde cero, cargar una sola vez rutas.xlsx, estaciones.csv, validaciones.xlsx y despachos.xlsx en ese orden; despues cargar Cliente2_validaciones_noviembre.xlsx original de EXIA desde la interfaz. No recargar si se restauro el respaldo.
 ollama pull qwen2.5:3b
 ollama list
 .\.venv\Scripts\python.exe app.py
 Abrir http://127.0.0.1:8050/
-.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m pytest tests test_ia_concurrencia.py -v
 Detener servidor local con Ctrl+C.
 
 3. AWS — CONFIGURACION DOCUMENTADA
@@ -44,10 +44,29 @@ sudo /snap/bin/certbot renew --dry-run
 4. VERIFICACIONES AWS
 sudo systemctl is-active metrobahia nginx postgresql ollama
 curl -sS -o /dev/null -D - https://3.81.174.244/
-.venv/bin/python -m pytest -v
-Referencia: 62 pruebas aprobadas en 5,56 segundos.
+.venv/bin/python -m pytest tests test_ia_concurrencia.py -v
+Referencia historica: 62 pruebas en 5,56 s y 78 en 3,70 s.
+Momento 4 (03/12/2026): 116 pruebas aprobadas en 3,90 s.
 No detener la instancia durante la evaluacion. La IP puede cambiar al detener e iniciar EC2.
 
 5. SEGURIDAD
 No publicar .env, archivos PEM privados, respaldos ni contrasenas. Verificar cookies seguras y limitacion de intentos de acceso. Revisar evidencias y permisos.
 Repositorio: https://github.com/ValentinaCrespo2006/tablero-metrobahia
+
+6. MOMENTO 4 — BASE DE PRUEBAS E INTEGRACION
+La base metrobahia_test es exclusiva para datos ficticios. Las pruebas de referencia necesitan los cinco archivos cargados en metrobahia; las de integracion utilizan metrobahia_test. No sustituir DATABASE_URL de produccion permanentemente. No ejecutar pruebas controladas sobre una base de datos de negocio.
+En AWS, solo si metrobahia_test no existe:
+sudo -u postgres createdb -O metrobahia_app metrobahia_test
+sudo -u postgres psql -d metrobahia_test -v ON_ERROR_STOP=1 < esquema.sql
+sudo -u postgres psql -d metrobahia_test -v ON_ERROR_STOP=1 -c "GRANT USAGE ON SCHEMA public TO metrobahia_app; GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO metrobahia_app; GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO metrobahia_app;"
+En Windows, crear metrobahia_test desde pgAdmin, ejecutar esquema.sql en esa base y conceder los permisos equivalentes al rol local de DATABASE_URL. Las tablas de negocio deben estar vacias antes de ejecutar las pruebas controladas; conservar las franjas iniciales. No borrar tablas para forzar una prueba.
+Ejecutar en AWS:
+.venv/bin/python -m pytest tests/test_momento4_integracion.py tests/test_momento4_acceso.py -v
+.venv/bin/python -m pytest tests test_ia_concurrencia.py -v
+Resultado observado: 10 passed in 0.41s; 116 passed in 3.90s.
+
+7. ACCESO DOCENTE Y CIERRE
+Crear docente con perfil administrador si no existe, mediante Gestion de usuarios. Verificar en incognito y compartir su contrasena solo por el campo privado de EXIA. Usar una cuenta consulta para el cliente asignado. No incluir credenciales ni hashes completos en el repositorio.
+Carga real de noviembre: 5686 leidas, 5600 cargadas, 86 rechazadas. No repetir la carga si ya esta registrada. Indicadores sin despachos: N/D.
+Validacion formal con cliente asignado y entrega final: pendientes al 03/12/2026.
+Registro: docs/decisiones.md. Evidencias: docs/11_Momento4/.
