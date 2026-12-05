@@ -54,7 +54,7 @@ Los siguientes roles corresponden a la distribución prevista del trabajo. Las c
 | 3       | Tablero, filtros, semáforos, seguridad, IA y compatibilidad móvil   | Implementado y validado en AWS                                            |
 | 4       | Pruebas, archivo de cierre, acceso docente y validación con cliente | Implementación técnica comprobada; validación formal y entrega pendientes |
 
-La aplicación fue desplegada en AWS el 2 de diciembre de 2026. Se verificaron el acceso HTTPS, los indicadores, los perfiles, el informe PDF y el acceso móvil LTE. El cierre documental del Momento 3 y las comprobaciones adicionales de seguridad se realizaron el 2 de diciembre de 2026. El documento acumulativo fue entregado en EXIA a las 16:52 (hora colombiana). Posteriormente se publicó una mejora de rendimiento y concurrencia de MetroBahía AI, validada con 78 pruebas automatizadas en AWS. Los requerimientos académicos adicionales se mantienen sujetos a las indicaciones del docente.
+La aplicación fue desplegada en AWS el 2 de diciembre de 2026. Se verificaron el acceso HTTPS, los indicadores, los perfiles, el informe PDF y el acceso móvil LTE. El cierre documental del Momento 3 y las comprobaciones adicionales de seguridad se realizaron el 2 de diciembre de 2026. Posteriormente se publicó una mejora de rendimiento y concurrencia de MetroBahía AI, validada con 78 pruebas automatizadas en AWS. Los requerimientos académicos adicionales se mantienen sujetos a las indicaciones del docente.
 
 ## 5. Funcionalidades
 
